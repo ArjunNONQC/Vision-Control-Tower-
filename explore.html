@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
 <title>Vision — Explore All Cities</title>
 <link rel="icon" type="image/svg+xml" href="vision-icon.svg" />
-<link rel="stylesheet" href="style.css?v=25" />
+<link rel="stylesheet" href="style.css?v=26" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
 </head>
@@ -46,7 +46,7 @@
 </div>
 
 <script src="config.js?v=2"></script>
-<script src="citycharts.js?v=45"></script>
+<script src="citycharts.js?v=46"></script>
 <script>
 const qp_ = new URLSearchParams(window.location.search);
 let period = qp_.get('period') === 'WoW' ? 'WoW' : 'DoD';
@@ -95,7 +95,7 @@ function renderScorecards() {
   if (!cityData) return;
   const cold = (period === 'WoW' && 'coldChainWeekly' in cityData) ? cityData.coldChainWeekly : cityData.coldChain;
   document.getElementById('scorecardHolder').innerHTML =
-    statPanelsHTML(cityData.orderSummary, cold, cityData.ageing, cityData.ageing ? 'D-1, latest' : null, service);
+    statPanelsHTML(cityData.orderSummary, cold, cityData.ageing, cityData.ageing ? 'D-1, latest' : null, service, period);
 }
 
 function showCitySub_(city) {
