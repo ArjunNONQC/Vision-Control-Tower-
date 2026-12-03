@@ -642,18 +642,37 @@ function renderStoreCharts(rawSeries, period, acceptancePartners, weeklySeries) 
 }
 
 // ======================= STAT PANELS =======================
-function statPanelsHTML(orderSummary, coldChain, ageing, ageingLabel, service) {
+// Which week the WoW Total Orders cards show: 'current' (latest week in the sheet,
+// shown as WTD while it is still running) or 'previous'. One choice for every card.
+let _ordersWeek_ = 'current';
+function setOrdersWeek_(which) {
+  _ordersWeek_ = which === 'previous' ? 'previous' : 'current';
+  if (typeof renderScorecards === 'function') renderScorecards();      // city / explore pages
+  if (typeof onOrdersWeekChange_ === 'function') onOrdersWeekChange_(); // home page bar
+}
+function ordersWeekToggleHTML_() {
+  const b = (k, t) => `<button class="${_ordersWeek_ === k ? 'active' : ''}" onclick="event.stopPropagation();setOrdersWeek_('${k}')">${t}</button>`;
+  return `<div class="mini-toggle">${b('current', 'Current week')}${b('previous', 'Previous week')}</div>`;
+}
+const fmtOrd_ = n => (n == null ? '\u2014' : Number(n).toLocaleString());
+
+function statPanelsHTML(orderSummary, coldChain, ageing, ageingLabel, service, period) {
   const cold = coldChainHTML(coldChain);
   const ageingCard = ageingHTML(ageing, ageingLabel, service);
+  // WoW -> the weekly figures (with the current/previous toggle); DoD -> latest day.
+  const wk = period === 'WoW' && orderSummary && orderSummary.weekly ? orderSummary.weekly[_ordersWeek_] : null;
+  const os = wk || orderSummary;
+  const dateLabel = wk ? fmtWeekLabel(wk.date) : (orderSummary ? fmtDayLabel(orderSummary.date) : '');
   return `<div class="scorecard-row">
       ${orderSummary ? `
       <div class="scorecard">
-        <div class="scorecard-label"><span class="stat-icon">📦</span> Total Orders <span class="scorecard-date">(${fmtDayLabel(orderSummary.date)})</span></div>
-        <div class="scorecard-value">${orderSummary.total.toLocaleString()}</div>
+        <div class="scorecard-label"><span class="stat-icon">📦</span> Total Orders <span class="scorecard-date">(${dateLabel})</span></div>
+        <div class="scorecard-value">${fmtOrd_(os.total)}</div>
         <div class="scorecard-breakdown">
-          <span><span class="dot qc"></span>QC: ${orderSummary.qc.toLocaleString()}</span>
-          <span><span class="dot nonqc"></span>Non-QC: ${orderSummary.nonQc.toLocaleString()}</span>
+          <span><span class="dot qc"></span>QC: ${fmtOrd_(os.qc)}</span>
+          <span><span class="dot nonqc"></span>Non-QC: ${fmtOrd_(os.nonQc)}</span>
         </div>
+        ${wk ? ordersWeekToggleHTML_() : ''}
       </div>` : ''}
       ${ageingCard}
       ${cold}
@@ -697,7 +716,8 @@ function ageingHTML(ageing, label, service) {
 // Fixed/sticky Pan-India summary bar for the home page — a prominent header
 // strip (like a KPI bar): total orders, breach%, LT%, and the ageing breakdown,
 // all pulled straight from the dump sheets' pan-India aggregate.
-function panIndiaAgeingBarHTML(ageing, service, panIndia) {
+function panIndiaAgeingBarHTML(ageing, service, panIndia, period) {
+  const wkP = period === 'WoW' && panIndia && panIndia.weekly ? panIndia.weekly[_ordersWeek_] : null;
   const hasAgeing = ageing && ageing.total;
   const hasMetrics = panIndia && panIndia.orders != null;
   if (!hasAgeing && !hasMetrics) {
@@ -713,8 +733,9 @@ function panIndiaAgeingBarHTML(ageing, service, panIndia) {
       <div class="pan-india-icon"><img src="pan-india-icon.png" alt="India" /></div>
       <div class="pan-india-total">
         <div class="pan-india-label">PAN INDIA · ${service}</div>
-        <div class="pan-india-value">${hasMetrics ? panIndia.orders.toLocaleString() : '—'}</div>
-        <div class="pan-india-sub-label"><span class="stat-icon">📦</span> Total Orders</div>
+        <div class="pan-india-value">${hasMetrics ? fmtOrd_(wkP ? wkP.orders : panIndia.orders) : '—'}</div>
+        <div class="pan-india-sub-label"><span class="stat-icon">📦</span> Total Orders${wkP ? ` <span style="text-transform:none;font-weight:500;">(${fmtWeekLabel(wkP.date)})</span>` : ''}</div>
+        ${wkP ? ordersWeekToggleHTML_() : ''}
       </div>
       ${hasMetrics ? `
       <div class="pan-india-metric">
