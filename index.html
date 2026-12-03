@@ -10,7 +10,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
 <title>Vision — City Tracker</title>
 <link rel="icon" type="image/svg+xml" href="vision-icon.svg" />
-<link rel="stylesheet" href="style.css?v=25" />
+<link rel="stylesheet" href="style.css?v=26" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
 </head>
@@ -63,7 +63,7 @@
 </div><!-- /appRoot -->
 
 <script src="config.js?v=2"></script>
-<script src="citycharts.js?v=45"></script>
+<script src="citycharts.js?v=46"></script>
 <script>
 const LOCK_KEY = 'vision_unlocked';
 
@@ -170,6 +170,14 @@ function renderBreachCard(c) {
       <div class="driven-by">Driven by: ${metricLabel(c.drivenBy)}${c.orders != null ? ` <span class="card-orders">· ${c.orders.toLocaleString()} orders</span>` : ''}</div>
       ${rows}
     </div>`;
+}
+
+// Re-draws just the Pan India bar when the current/previous week toggle is used.
+let lastPanBarData_ = null;
+function onOrdersWeekChange_() {
+  if (!lastPanBarData_) return;
+  document.getElementById('panIndiaAgeing').innerHTML =
+    panIndiaAgeingBarHTML(lastPanBarData_.ageing, lastPanBarData_.service, lastPanBarData_.panIndia, state.period);
 }
 
 function goToCity(city, service) {
@@ -286,7 +294,8 @@ function renderHomeData(data) {
     }
 
     document.getElementById('panIndiaAgeing').innerHTML =
-      panIndiaAgeingBarHTML(data.ageing, data.service, data.panIndia);
+      panIndiaAgeingBarHTML(data.ageing, data.service, data.panIndia, state.period);
+    lastPanBarData_ = data;
 
     document.getElementById('coldTripSummary').innerHTML = coldTripSummaryHomeHTML(data.coldChainGrandTotal, data);
 
